@@ -252,7 +252,6 @@ func (c *Config) applyEnv() {
 		model.ProviderVimeo:      "PODSYNC_VIMEO_API_KEY",
 		model.ProviderSoundcloud: "PODSYNC_SOUNDCLOUD_API_KEY",
 		model.ProviderTwitch:     "PODSYNC_TWITCH_API_KEY",
-		model.ProviderRumble:     "PODSYNC_RUMBLE_API_KEY",
 	}
 
 	// Replace API keys from config with environment variables
