@@ -8,8 +8,8 @@ import (
 	context "context"
 	reflect "reflect"
 
-	gomock "github.com/golang/mock/gomock"
 	model "github.com/daleiii/podsync-web/pkg/model"
+	gomock "github.com/golang/mock/gomock"
 )
 
 // MockfeedProvider is a mock of feedProvider interface.

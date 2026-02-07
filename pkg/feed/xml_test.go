@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	itunes "github.com/eduncan911/podcast"
 	"github.com/daleiii/podsync-web/pkg/model"
+	itunes "github.com/eduncan911/podcast"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

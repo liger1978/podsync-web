@@ -59,7 +59,7 @@ var (
 // speed: speed string like "1.2MiB/s"
 type ProgressCallback func(stage string, percent float64, downloaded, total int64, speed string)
 
-// Config is a youtube-dl related configuration
+// Config is the yt-dlp related configuration
 type Config struct {
 	// SelfUpdate toggles self update every 24 hour
 	SelfUpdate bool `toml:"self_update"`
@@ -69,22 +69,22 @@ type Config struct {
 	// Example: "stable@2023.07.06" or "2023.10.07"
 	// Leave empty for latest version
 	UpdateVersion string `toml:"update_version"`
-	// Timeout in minutes for youtube-dl process to finish download
+	// Timeout in minutes for yt-dlp process to finish download
 	Timeout int `toml:"timeout"`
-	// CustomBinary is a custom path to youtube-dl, this allows using various youtube-dl forks.
+	// CustomBinary is a custom path to yt-dlp binary.
 	CustomBinary string `toml:"custom_binary"`
 }
 
-type YoutubeDl struct {
+type YtDlp struct {
 	path             string
 	timeout          time.Duration
 	updateChannel    string     // Update channel: stable, nightly, or master
 	updateVersion    string     // Specific version to lock to (optional)
-	updateLock       sync.Mutex // Don't call youtube-dl while self updating
+	updateLock       sync.Mutex // Don't call yt-dlp while self updating
 	progressCallback ProgressCallback
 }
 
-func New(ctx context.Context, cfg Config) (*YoutubeDl, error) {
+func New(ctx context.Context, cfg Config) (*YtDlp, error) {
 	var (
 		path string
 		err  error
@@ -93,16 +93,16 @@ func New(ctx context.Context, cfg Config) (*YoutubeDl, error) {
 	if cfg.CustomBinary != "" {
 		path = cfg.CustomBinary
 
-		// Don't update custom youtube-dl binaries.
-		log.Warnf("using custom youtube-dl binary, turning self updates off")
+		// Don't update custom binaries.
+		log.Warnf("using custom yt-dlp binary, turning self updates off")
 		cfg.SelfUpdate = false
 	} else {
-		path, err = exec.LookPath("youtube-dl")
+		path, err = exec.LookPath("yt-dlp")
 		if err != nil {
-			return nil, errors.Wrap(err, "youtube-dl binary not found")
+			return nil, errors.New("yt-dlp binary not found in PATH")
 		}
 
-		log.Debugf("found youtube-dl binary at %q", path)
+		log.Debugf("found yt-dlp binary at %q", path)
 	}
 
 	// Set default update channel if not specified
@@ -117,20 +117,20 @@ func New(ctx context.Context, cfg Config) (*YoutubeDl, error) {
 
 	log.Debugf("download timeout: %d min(s)", int(timeout.Minutes()))
 
-	ytdl := &YoutubeDl{
+	ytdl := &YtDlp{
 		path:          path,
 		timeout:       timeout,
 		updateChannel: cfg.UpdateChannel,
 		updateVersion: cfg.UpdateVersion,
 	}
 
-	// Make sure youtube-dl exists
+	// Make sure yt-dlp exists
 	version, err := ytdl.exec(ctx, "--version")
 	if err != nil {
-		return nil, errors.Wrap(err, "could not find youtube-dl")
+		return nil, errors.Wrap(err, "could not find yt-dlp")
 	}
 
-	log.Infof("using youtube-dl %s", version)
+	log.Infof("using yt-dlp %s", version)
 
 	if err := ytdl.ensureDependencies(ctx); err != nil {
 		return nil, err
@@ -139,7 +139,7 @@ func New(ctx context.Context, cfg Config) (*YoutubeDl, error) {
 	if cfg.SelfUpdate {
 		// Do initial blocking update at launch
 		if err := ytdl.Update(ctx); err != nil {
-			log.WithError(err).Error("failed to update youtube-dl")
+			log.WithError(err).Error("failed to update yt-dlp")
 		}
 
 		go func() {
@@ -156,7 +156,7 @@ func New(ctx context.Context, cfg Config) (*YoutubeDl, error) {
 	return ytdl, nil
 }
 
-func (dl *YoutubeDl) ensureDependencies(ctx context.Context) error {
+func (dl *YtDlp) ensureDependencies(ctx context.Context) error {
 	found := false
 
 	if path, err := exec.LookPath("ffmpeg"); err == nil {
@@ -188,11 +188,11 @@ func (dl *YoutubeDl) ensureDependencies(ctx context.Context) error {
 	return nil
 }
 
-func (dl *YoutubeDl) Version(ctx context.Context) (string, error) {
+func (dl *YtDlp) Version(ctx context.Context) (string, error) {
 	return dl.exec(ctx, "--version")
 }
 
-func (dl *YoutubeDl) Update(ctx context.Context) error {
+func (dl *YtDlp) Update(ctx context.Context) error {
 	dl.updateLock.Lock()
 	defer dl.updateLock.Unlock()
 
@@ -201,29 +201,29 @@ func (dl *YoutubeDl) Update(ctx context.Context) error {
 
 	if dl.updateVersion != "" {
 		// Update to a specific version
-		log.Infof("updating youtube-dl to version %s", dl.updateVersion)
+		log.Infof("updating yt-dlp to version %s", dl.updateVersion)
 		args = []string{"--update-to", dl.updateVersion, "--verbose"}
 	} else if dl.updateChannel != "" && dl.updateChannel != "stable" {
 		// Update to a specific channel (nightly or master)
-		log.Infof("updating youtube-dl to %s channel", dl.updateChannel)
+		log.Infof("updating yt-dlp to %s channel", dl.updateChannel)
 		args = []string{"--update-to", dl.updateChannel, "--verbose"}
 	} else {
 		// Default update (stable channel)
-		log.Info("updating youtube-dl to latest stable version")
+		log.Info("updating yt-dlp to latest stable version")
 		args = []string{"--update", "--verbose"}
 	}
 
 	output, err := dl.exec(ctx, args...)
 	if err != nil {
 		log.WithError(err).Error(output)
-		return errors.Wrap(err, "failed to self update youtube-dl")
+		return errors.Wrap(err, "failed to self update yt-dlp")
 	}
 
 	log.Info(output)
 	return nil
 }
 
-func (dl *YoutubeDl) PlaylistMetadata(ctx context.Context, url string) (metadata PlaylistMetadata, err error) {
+func (dl *YtDlp) PlaylistMetadata(ctx context.Context, url string) (metadata PlaylistMetadata, err error) {
 	log.Info("getting playlist metadata for: ", url)
 	args := []string{
 		"--playlist-items", "0",
@@ -236,7 +236,7 @@ func (dl *YoutubeDl) PlaylistMetadata(ctx context.Context, url string) (metadata
 	defer dl.updateLock.Unlock()
 	output, err := dl.exec(ctx, args...)
 	if err != nil {
-		log.WithError(err).Errorf("youtube-dl error: %s", url)
+		log.WithError(err).Errorf("yt-dlp error: %s", url)
 
 		// YouTube might block host with HTTP Error 429: Too Many Requests
 		if strings.Contains(output, "HTTP Error 429") {
@@ -253,11 +253,11 @@ func (dl *YoutubeDl) PlaylistMetadata(ctx context.Context, url string) (metadata
 }
 
 // SetProgressCallback sets the callback to be called during downloads
-func (dl *YoutubeDl) SetProgressCallback(callback ProgressCallback) {
+func (dl *YtDlp) SetProgressCallback(callback ProgressCallback) {
 	dl.progressCallback = callback
 }
 
-func (dl *YoutubeDl) Download(ctx context.Context, feedConfig *feed.Config, episode *model.Episode) (r io.ReadCloser, err error) {
+func (dl *YtDlp) Download(ctx context.Context, feedConfig *feed.Config, episode *model.Episode) (r io.ReadCloser, err error) {
 	tmpDir, err := os.MkdirTemp("", "podsync-")
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get temp dir for download")
@@ -272,7 +272,7 @@ func (dl *YoutubeDl) Download(ctx context.Context, feedConfig *feed.Config, epis
 		}
 	}()
 
-	// filePath with YoutubeDl template format
+	// filePath with yt-dlp template format
 	filePath := filepath.Join(tmpDir, fmt.Sprintf("%s.%s", episode.ID, "%(ext)s"))
 
 	args := buildArgs(feedConfig, episode, filePath)
@@ -282,7 +282,7 @@ func (dl *YoutubeDl) Download(ctx context.Context, feedConfig *feed.Config, epis
 
 	output, err := dl.execWithProgress(ctx, args...)
 	if err != nil {
-		log.WithError(err).Errorf("youtube-dl error: %s", filePath)
+		log.WithError(err).Errorf("yt-dlp error: %s", filePath)
 
 		// YouTube might block host with HTTP Error 429: Too Many Requests
 		if strings.Contains(output, "HTTP Error 429") {
@@ -312,21 +312,21 @@ func (dl *YoutubeDl) Download(ctx context.Context, feedConfig *feed.Config, epis
 	return &tempFile{File: f, dir: tmpDir}, nil
 }
 
-func (dl *YoutubeDl) exec(ctx context.Context, args ...string) (string, error) {
+func (dl *YtDlp) exec(ctx context.Context, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, dl.timeout)
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, dl.path, args...)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
-		return string(output), errors.Wrap(err, "failed to execute youtube-dl")
+		return string(output), errors.Wrap(err, "failed to execute yt-dlp")
 	}
 
 	return string(output), nil
 }
 
-// execWithProgress runs youtube-dl and parses progress output
-func (dl *YoutubeDl) execWithProgress(ctx context.Context, args ...string) (string, error) {
+// execWithProgress runs yt-dlp and parses progress output
+func (dl *YtDlp) execWithProgress(ctx context.Context, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, dl.timeout)
 	defer cancel()
 
@@ -345,7 +345,7 @@ func (dl *YoutubeDl) execWithProgress(ctx context.Context, args ...string) (stri
 	}
 
 	if err := cmd.Start(); err != nil {
-		return "", errors.Wrap(err, "failed to start youtube-dl")
+		return "", errors.Wrap(err, "failed to start yt-dlp")
 	}
 
 	// Parse progress from stderr in a goroutine
@@ -381,7 +381,7 @@ func (dl *YoutubeDl) execWithProgress(ctx context.Context, args ...string) (stri
 
 	output := outputBuilder.String()
 	if err != nil {
-		return output, errors.Wrap(err, "failed to execute youtube-dl")
+		return output, errors.Wrap(err, "failed to execute yt-dlp")
 	}
 
 	return output, nil
@@ -392,7 +392,7 @@ func (dl *YoutubeDl) execWithProgress(ctx context.Context, args ...string) (stri
 // [download]   45.2% of 10.50MiB at 1.23MiB/s ETA 00:04
 // [download] 100% of 10.50MiB in 00:08
 // [ffmpeg] Destination: /tmp/file.mp3
-func (dl *YoutubeDl) parseProgressLine(line string) {
+func (dl *YtDlp) parseProgressLine(line string) {
 	// Pattern for download progress: [download]   45.2% of 10.50MiB at 1.23MiB/s ETA 00:04
 	downloadPattern := regexp.MustCompile(`\[download\]\s+(\d+\.?\d*)%\s+of\s+(\d+\.?\d*)(MiB|KiB|GiB|B)(?:\s+at\s+(\d+\.?\d*)(MiB|KiB|GiB|B)/s)?`)
 
@@ -472,7 +472,7 @@ func buildArgs(feedConfig *feed.Config, episode *model.Episode, outputFilePath s
 		args = append(args, "--audio-format", feedConfig.CustomFormat.Extension, "--format", feedConfig.CustomFormat.YouTubeDLFormat)
 	}
 
-	// Insert additional per-feed youtube-dl arguments
+	// Insert additional per-feed yt-dlp arguments
 	args = append(args, feedConfig.YouTubeDLArgs...)
 
 	// Enable progress output for parsing by the progress callback

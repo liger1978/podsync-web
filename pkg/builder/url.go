@@ -69,6 +69,19 @@ func ParseURL(link string) (model.Info, error) {
 		return info, nil
 	}
 
+	if strings.HasSuffix(parsed.Host, "rumble.com") {
+		kind, id, err := parseRumbleURL(parsed)
+		if err != nil {
+			return model.Info{}, err
+		}
+
+		info.Provider = model.ProviderRumble
+		info.LinkType = kind
+		info.ItemID = id
+
+		return info, nil
+	}
+
 	return model.Info{}, errors.New("unsupported URL host")
 }
 
@@ -161,7 +174,7 @@ func parseYoutubeURL(parsed *url.URL) (model.Type, string, error) {
 
 	// - https://www.youtube.com/c/CustomName
 	// - https://www.youtube.com/c/CustomName/videos
-	// Treat custom URLs like handles - youtube-dl will resolve them
+	// Treat custom URLs like handles - yt-dlp will resolve them
 	if strings.HasPrefix(path, "/c/") {
 		kind := model.TypeHandle
 
@@ -175,7 +188,7 @@ func parseYoutubeURL(parsed *url.URL) (model.Type, string, error) {
 			return "", "", errors.New("invalid custom name")
 		}
 
-		// Use the custom name as the ID - youtube-dl will resolve it
+		// Use the custom name as the ID - yt-dlp will resolve it
 		return kind, customName, nil
 	}
 
@@ -260,4 +273,26 @@ func parseTwitchURL(parsed *url.URL) (model.Type, string, error) {
 	}
 
 	return kind, id, nil
+}
+
+func parseRumbleURL(parsed *url.URL) (model.Type, string, error) {
+	path := parsed.EscapedPath()
+	parts := strings.Split(path, "/")
+
+	if len(parts) < 3 || parts[2] == "" {
+		return "", "", errors.New("invalid rumble link")
+	}
+
+	switch parts[1] {
+	case "c":
+		// https://rumble.com/c/ChannelName
+		// https://rumble.com/c/ChannelName/videos
+		return model.TypeChannel, parts[2], nil
+	case "user":
+		// https://rumble.com/user/Username
+		// https://rumble.com/user/Username/videos
+		return model.TypeUser, parts[2], nil
+	default:
+		return "", "", errors.Errorf("unsupported rumble URL format: %s", path)
+	}
 }

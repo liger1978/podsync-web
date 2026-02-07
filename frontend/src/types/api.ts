@@ -102,6 +102,7 @@ export interface TokensConfig {
   vimeo?: string[];
   soundcloud?: string[];
   twitch?: string[];
+  rumble?: string[];
 }
 
 export interface ServerConfig {

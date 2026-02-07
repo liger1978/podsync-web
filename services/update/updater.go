@@ -174,13 +174,13 @@ func (u *Manager) updateFeed(ctx context.Context, feedConfig *feed.Config) error
 		return errors.Wrapf(err, "failed to parse URL: %s", feedConfig.URL)
 	}
 
-	keyProvider, ok := u.keys[info.Provider]
-	if !ok {
-		return errors.Errorf("key provider %q not loaded", info.Provider)
+	var key string
+	if keyProvider, ok := u.keys[info.Provider]; ok {
+		key = keyProvider.Get()
 	}
 
 	// Create an updater for this feed type
-	provider, err := builder.New(ctx, info.Provider, keyProvider.Get(), u.downloader)
+	provider, err := builder.New(ctx, info.Provider, key, u.downloader)
 	if err != nil {
 		return err
 	}
@@ -400,7 +400,7 @@ func (u *Manager) downloadEpisodes(ctx context.Context, feedConfig *feed.Config,
 
 		// Download episode to disk
 		// We download the episode to a temp directory first to avoid downloading this file by clients
-		// while still being processed by youtube-dl (e.g. a file is being downloaded from YT or encoding in progress)
+		// while still being processed by yt-dlp (e.g. a file is being downloaded from YT or encoding in progress)
 
 		// Update episode status to downloading and start progress tracking
 		if err := u.db.UpdateEpisode(feedID, episode.ID, func(ep *model.Episode) error {
@@ -412,7 +412,7 @@ func (u *Manager) downloadEpisodes(ctx context.Context, feedConfig *feed.Config,
 		u.progressTracker.StartEpisode(feedID, episode.ID, episode.Title)
 
 		// Set up progress callback for ytdl if it supports it
-		if ytdlDownloader, ok := u.downloader.(*ytdl.YoutubeDl); ok {
+		if ytdlDownloader, ok := u.downloader.(*ytdl.YtDlp); ok {
 			ytdlDownloader.SetProgressCallback(func(stage string, percent float64, downloaded, total int64, speed string) {
 				u.progressTracker.UpdateEpisode(feedID, episode.ID, stage, percent, downloaded, total, speed)
 			})
