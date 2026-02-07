@@ -6,7 +6,7 @@
 [![Docker Hub](https://img.shields.io/docker/pulls/deltathreed/podsync-web)](https://hub.docker.com/r/deltathreed/podsync-web)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Podsync Web** is an enhanced fork of [Podsync](https://github.com/mxpv/podsync) that adds a modern web UI, comprehensive REST API, and powerful management features. Convert YouTube, Vimeo, and other video/audio platforms into podcast feeds with an intuitive web interface.
+**Podsync Web** is an enhanced fork of [Podsync](https://github.com/mxpv/podsync) that adds a modern web UI, comprehensive REST API, and powerful management features. Convert YouTube, Vimeo, Rumble, and other video/audio platforms into podcast feeds with an intuitive web interface.
 
 > **Credits:** This project is built on the excellent foundation of [mxpv/podsync](https://github.com/mxpv/podsync) by [@mxpv](https://github.com/mxpv). We've added significant enhancements while maintaining 100% backward compatibility.
 
@@ -51,7 +51,7 @@ For a detailed comparison with the original project, see [COMPARISON.md](COMPARI
 - Password-protected settings
 
 ### Core Functionality (Inherited from Original)
-- Works with YouTube, Vimeo, and SoundCloud
+- Works with YouTube, Vimeo, SoundCloud, and Rumble
 - Supports feeds configuration: video/audio, quality settings, max height
 - MP3 encoding for audio feeds
 - Update scheduler with cron expressions
@@ -335,6 +335,7 @@ All environment variables are optional and override values in `config.toml`:
 | `PODSYNC_VIMEO_API_KEY` | Vimeo API key(s), space-separated for rotation | `key1 key2` | - |
 | `PODSYNC_SOUNDCLOUD_API_KEY` | SoundCloud API key(s), space-separated | `key1 key2` | - |
 | `PODSYNC_TWITCH_API_KEY` | Twitch credentials `CLIENT_ID:CLIENT_SECRET`, space-separated for multiple | `id1:secret1 id2:secret2` | - |
+| `PODSYNC_RUMBLE_API_KEY` | Rumble API key (currently unused, no key required) | - | - |
 | `PODSYNC_WEB_UI` | Enable/disable web UI | `true`, `false`, `1`, `0` | `true` |
 | `PODSYNC_HISTORY_ENABLED` | Enable history tracking | `true`, `false`, `1`, `0` | `true` |
 | `PODSYNC_HISTORY_RETENTION_DAYS` | Days to keep history | `30` | `30` |
@@ -488,6 +489,8 @@ youtube = "YOUR_YOUTUBE_API_KEY"
   soundcloud = ["YOUR_SOUNDCLOUD_KEY"]
   # Twitch format: ["CLIENT_ID:CLIENT_SECRET"]
   twitch = []
+  # Rumble: no API key required, leave empty
+  # rumble = []
 
 # =============================================================================
 # History Tracking
@@ -515,7 +518,7 @@ youtube = "YOUR_YOUTUBE_API_KEY"
 [feeds]
   # Feed ID (used in URLs: /feeds/tech_channel.xml)
   [feeds.tech_channel]
-    # Source URL (YouTube channel, playlist, Vimeo user, etc.)
+    # Source URL (YouTube channel/playlist, Vimeo user, Rumble channel, etc.)
     url = "https://www.youtube.com/channel/UCxC5Ls6DwqV0e-CYcAKkExQ"
 
     # Update frequency (supports: 1h, 12h, 24h, or cron expression)
@@ -595,6 +598,13 @@ youtube = "YOUR_YOUTUBE_API_KEY"
     format = "audio"
     quality = "high"
     update_period = "24h"
+
+  # Rumble channel (no API key required)
+  [feeds.rumble_channel]
+    url = "https://rumble.com/c/ChannelName"
+    format = "video"
+    quality = "high"
+    update_period = "12h"
 ```
 
 ### Configuration with Reverse Proxy

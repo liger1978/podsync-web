@@ -588,14 +588,14 @@ export const Feeds: React.FC = () => {
                   {formData.format === 'custom' && (
                     <>
                       <div>
-                        <Label htmlFor="custom_format_youtube_dl">YouTube-DL Format String</Label>
+                        <Label htmlFor="custom_format_youtube_dl">yt-dlp Format String</Label>
                         <Input
                           id="custom_format_youtube_dl"
                           value={formData.custom_format_youtube_dl}
                           onChange={(e) => setFormData({ ...formData, custom_format_youtube_dl: e.target.value })}
                           placeholder="bestaudio[ext=m4a]"
                         />
-                        <p className="text-xs text-gray-500 mt-1">Format string to pass to youtube-dl (e.g., &quot;bestaudio[ext=m4a]&quot;, &quot;best[height&lt;=720]&quot;)</p>
+                        <p className="text-xs text-gray-500 mt-1">Format string to pass to yt-dlp (e.g., &quot;bestaudio[ext=m4a]&quot;, &quot;best[height&lt;=720]&quot;)</p>
                       </div>
 
                       <div>

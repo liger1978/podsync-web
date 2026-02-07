@@ -26,7 +26,7 @@ type Router struct {
 }
 
 // NewRouter creates a new API router
-func NewRouter(feeds map[string]*feed.Config, server web.Config, database db.Storage, hostname string, configPath string, tokens map[string][]string, updater handlers.UpdateManager, downloader *ytdl.YoutubeDl, historyRetentionDays, historyMaxEntries int) *Router {
+func NewRouter(feeds map[string]*feed.Config, server web.Config, database db.Storage, hostname string, configPath string, tokens map[string][]string, updater handlers.UpdateManager, downloader *ytdl.YtDlp, historyRetentionDays, historyMaxEntries int) *Router {
 	var progressTracker *progress.Tracker
 	var historyManager *history.Manager
 

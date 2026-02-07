@@ -4,7 +4,7 @@
       "Bash(go:*)",
       "Bash(golangci-lint:*)",
       "Bash(git:*)",
-      "Bash(make:*)",
+      "Bash(make:*)"
     ],
     "deny": []
   }

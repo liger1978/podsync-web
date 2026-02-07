@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Podsync is a Go-based service that converts YouTube, Vimeo, and SoundCloud channels into podcast feeds. It downloads video/audio content and generates RSS feeds that can be consumed by podcast clients.
+Podsync is a Go-based service that converts YouTube, Vimeo, SoundCloud, and Rumble channels into podcast feeds. It downloads video/audio content and generates RSS feeds that can be consumed by podcast clients.
 
 **Key Features:**
 - Modern React-based web UI for managing feeds and monitoring downloads
@@ -21,12 +21,12 @@ Podsync is a Go-based service that converts YouTube, Vimeo, and SoundCloud chann
 - **config.go**: TOML configuration loading and validation with defaults
 
 ### Core Packages (`pkg/`)
-- **builder/**: Media downloaders for different platforms (YouTube, Vimeo, SoundCloud)
+- **builder/**: Media downloaders for different platforms (YouTube, Vimeo, SoundCloud, Rumble)
 - **feed/**: RSS/podcast feed generation and management, OPML export
 - **db/**: BadgerDB-based storage for metadata and state
 - **fs/**: Storage abstraction supporting local filesystem and S3-compatible storage
 - **model/**: Core data structures and domain models
-- **ytdl/**: YouTube-dl wrapper for media downloading
+- **ytdl/**: yt-dlp wrapper for media downloading
 - **progress/**: Real-time download progress tracking system
 
 ### Services (`services/`)
@@ -48,12 +48,13 @@ Podsync is a Go-based service that converts YouTube, Vimeo, and SoundCloud chann
 ### Key Dependencies
 
 **Backend:**
-- youtube-dl/yt-dlp for media downloading
+- yt-dlp for media downloading
 - BadgerDB for local storage
 - go-toml for configuration
 - robfig/cron for scheduling
 - AWS SDK for S3 storage
 - gorilla/mux for HTTP routing
+- goquery for HTML scraping (Rumble support)
 
 **Frontend:**
 - React with TypeScript
@@ -121,9 +122,9 @@ Use browser DevTools with the Vite dev server running. Source maps are enabled i
 The application uses TOML configuration files. See `config.toml.example` for all available options. Key sections:
 - `[server]`: Web server settings (port, hostname, TLS, username/password for basic auth)
 - `[storage]`: Local or S3 storage configuration
-- `[tokens]`: API keys for YouTube/Vimeo
+- `[tokens]`: API keys for YouTube/Vimeo (Rumble requires no API key)
 - `[feeds]`: Feed definitions with URLs and settings
-- `[downloader]`: youtube-dl configuration
+- `[downloader]`: yt-dlp configuration
 
 **No-config startup:** The application can now start without a config file. Feeds and settings can be configured through the web UI at `http://localhost:8080`.
 

@@ -9,13 +9,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jessevdk/go-flags"
 	"github.com/daleiii/podsync-web/pkg/feed"
 	"github.com/daleiii/podsync-web/pkg/history"
 	"github.com/daleiii/podsync-web/pkg/model"
 	"github.com/daleiii/podsync-web/services/api"
 	"github.com/daleiii/podsync-web/services/update"
 	"github.com/daleiii/podsync-web/services/web"
+	"github.com/jessevdk/go-flags"
 	"github.com/robfig/cron/v3"
 	log "github.com/sirupsen/logrus"
 	"golang.org/x/sync/errgroup"
@@ -111,7 +111,7 @@ func main() {
 
 	downloader, err := ytdl.New(ctx, cfg.Downloader)
 	if err != nil {
-		log.WithError(err).Fatal("youtube-dl error")
+		log.WithError(err).Fatal("yt-dlp error")
 	}
 
 	database, err := db.NewBadger(&cfg.Database)

@@ -58,7 +58,7 @@ type DatabaseConfig struct {
 	Dir string `json:"dir"`
 }
 
-// DownloaderConfig represents youtube-dl configuration
+// DownloaderConfig represents yt-dlp configuration
 type DownloaderConfig struct {
 	SelfUpdate    bool   `json:"self_update"`
 	UpdateChannel string `json:"update_channel,omitempty"`

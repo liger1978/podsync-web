@@ -23,11 +23,11 @@ type ConfigHandler struct {
 	database   db.Storage
 	tokens     map[string][]string
 	configPath string
-	downloader *ytdl.YoutubeDl
+	downloader *ytdl.YtDlp
 }
 
 // NewConfigHandler creates a new configuration handler
-func NewConfigHandler(feeds map[string]*feed.Config, server web.Config, database db.Storage, tokens map[string][]string, configPath string, downloader *ytdl.YoutubeDl) *ConfigHandler {
+func NewConfigHandler(feeds map[string]*feed.Config, server web.Config, database db.Storage, tokens map[string][]string, configPath string, downloader *ytdl.YtDlp) *ConfigHandler {
 	return &ConfigHandler{
 		feeds:      feeds,
 		server:     server,
